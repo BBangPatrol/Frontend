@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 // hooks
+import usePageTitle from "../../hooks/usePageTitle";
 import useIsLoggedIn from "../../hooks/useIsLoggedIn";
 import { useCollection } from "../../hooks/api/useGetCollection";
 import { useDeleteReview } from "../../hooks/api/useDeleteReviews";
@@ -26,6 +27,8 @@ import { useResponsive } from "../../contexts/ResponsiveContext";
 import type { Visit } from "../../api/collection";
 
 export default function MainCollectionPage() {
+  usePageTitle("나의 빵 컬렉션");
+
   const isLoggedIn = useIsLoggedIn();
   const navigate = useNavigate();
 
@@ -241,7 +244,7 @@ export default function MainCollectionPage() {
             navigate("/map");
           }}
         >
-          <img src={plus} alt="플러스" className="w-6 h-6" />{" "}
+          <img src={plus} alt="빵집 찾기" className="w-6 h-6" />{" "}
         </button>
       ) : null}
       <div className="flex items-center justify-between w-full">
@@ -260,7 +263,7 @@ export default function MainCollectionPage() {
           >
             <img
               src={camera}
-              alt="카메라"
+              alt=""
               className={` ${isMobile ? "typo-head-03" : "w-5 h-5"}`}
             />
             <p className={` ${isMobile ? "typo-head-03" : "text-base"}`}>
