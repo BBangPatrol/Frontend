@@ -15,12 +15,15 @@ export type Mission = {
   missionType: string;
 };
 
+export const MISSION_PAGE_SIZE = 20;
+
 export type Missions = {
   missions: Mission[];
   cursorPageInfo: {
     size: number;
     hasNext: boolean;
     nextCursor: number | null;
+    totalElements: number;
   };
 };
 
@@ -38,7 +41,7 @@ type ApiResponse<T> = {
 
 export async function getMissions(cursor?: number) {
   const response = await authApi.get<ApiResponse<Missions>>("/missions", {
-    params: { filter: "all", cursor, size: 20 },
+    params: { filter: "all", cursor, size: MISSION_PAGE_SIZE },
   });
 
   return response.data.data;

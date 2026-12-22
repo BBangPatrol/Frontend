@@ -73,6 +73,7 @@ export const missionsResponse = {
       size: 20,
       hasNext: true,
       nextCursor: 20,
+      totalElements: 24,
     },
   },
 };
