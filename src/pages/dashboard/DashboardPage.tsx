@@ -20,6 +20,7 @@ const guestDashboardData: DashboardData = {
   collectionBooks: {
     collected: 0,
     total: 0,
+    newCount: 0,
     items: [],
   },
   point: 0,

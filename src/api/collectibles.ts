@@ -6,6 +6,8 @@ export type Collectible = {
   name: string;
   rank: CollectibleRank;
   image: string;
+  // 도감을 마지막으로 연 뒤에 얻은 수집품이면 true (전체 목록은 항상 false)
+  isNew?: boolean;
 };
 
 export type DrawCollectibleResult = Collectible & {
@@ -47,6 +49,11 @@ export async function getAllCollectibles() {
   });
 
   return response.data.data;
+}
+
+// 도감에 들어왔다고 기록한다. 다음 조회부터 지금까지 얻은 수집품은 isNew 가 false 다
+export async function checkCollection() {
+  await authApi.post("/collectibles/checked", {});
 }
 
 export async function drawCollectible() {
