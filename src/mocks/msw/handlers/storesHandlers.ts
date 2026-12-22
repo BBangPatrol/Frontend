@@ -107,7 +107,12 @@ export const storesHandlers = [
 
         const stores = searchResultResponse.data.result.map((result) => ({ ...result, likes: favoriteStoreIds.has(result.bakery.id) }));
         const favoriteStores = favoriteOnly ? stores.filter(({ likes }) => likes) : stores;
-        const result = name ? favoriteStores.filter(({ bakery }) => bakery.name.toLowerCase().includes(name)) : favoriteStores;
+        const matched = name ? favoriteStores.filter(({ bakery }) => bakery.name.toLowerCase().includes(name)) : favoriteStores;
+        // 백엔드처럼 cursor 는 "건너뛴 개수", 한 페이지 20개
+        const cursor = Math.max(Number(url.searchParams.get("cursor") ?? 0) || 0, 0);
+        const result = matched.slice(cursor, cursor + 20);
+        const nextCursor = cursor + result.length;
+        const hasNext = nextCursor < matched.length;
         return HttpResponse.json({
             ...searchResultResponse,
             message: "요청이 성공적입니다.",
@@ -115,8 +120,9 @@ export const storesHandlers = [
                 result,
                 cursorPageInfo: {
                     size: result.length,
-                    hasNext: false,
-                    nextCursor: null,
+                    hasNext,
+                    nextCursor: hasNext ? nextCursor : null,
+                    totalElements: matched.length,
                 },
             },
         });
