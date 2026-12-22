@@ -14,6 +14,8 @@ export type DashboardData = {
   collectionBooks: {
     collected: number;
     total: number;
+    // 도감을 마지막으로 연 뒤에 얻은 수집품 수
+    newCount: number;
     items: Array<{
       collectibleId: number;
       name: string;

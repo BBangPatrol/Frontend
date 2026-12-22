@@ -1,5 +1,5 @@
 import usePageTitle from "../../hooks/usePageTitle";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PageHeader from "../../components/common/PageHeader";
 import PageStatus from "../../components/common/PageStatus";
 import CollectItemList from "../../components/collection/CollectItemList";
@@ -7,6 +7,7 @@ import CollectibleDetailModal from "../../components/collection/CollectibleDetai
 import DesktopCollectionHeader from "../../components/collection/DesktopCollectionHeader";
 import { useResponsive } from "../../contexts/ResponsiveContext";
 import { useAllCollectibles, useCollectibles } from "../../hooks/api/useCollectibles";
+import { useCheckCollection } from "../../hooks/api/useCheckCollection";
 import type { Collectible } from "../../api/collectibles";
 import collectibleHeaderIcon from "@/assets/images/collectiblePage/gift.svg";
 
@@ -14,9 +15,21 @@ export default function CollectionPage() {
   usePageTitle("수집품 도감");
 
   const [selectedCollectible, setSelectedCollectible] = useState<Collectible | null>(null);
+  // 들어올 때 받은 NEW 목록. 확인을 기록한 뒤에도 이번 방문 동안은 이 목록으로 배지를 보여 준다
+  const [newCollectibleIds, setNewCollectibleIds] = useState<Set<number> | null>(null);
   const { isMobile } = useResponsive();
   const collectiblesQuery = useCollectibles();
   const allCollectiblesQuery = useAllCollectibles();
+  const { mutate: checkCollection } = useCheckCollection();
+
+  // 최신 목록을 받은 첫 렌더에서 한 번만 잡는다 (캐시를 다시 받는 중이면 기다린다)
+  if (newCollectibleIds === null && collectiblesQuery.data && !collectiblesQuery.isFetching) {
+    setNewCollectibleIds(new Set(collectiblesQuery.data.items.filter((item) => item.isNew).map((item) => item.collectibleId)));
+  }
+
+  useEffect(() => {
+    if (newCollectibleIds && newCollectibleIds.size > 0) checkCollection();
+  }, [newCollectibleIds, checkCollection]);
 
   if (collectiblesQuery.isPending || allCollectiblesQuery.isPending) return <PageStatus message="수집품을 불러오는 중입니다." isLoading />;
   if (collectiblesQuery.isError || allCollectiblesQuery.isError || !collectiblesQuery.data || !allCollectiblesQuery.data)
@@ -35,6 +48,7 @@ export default function CollectionPage() {
       <CollectItemList
         collectibles={collectibles}
         collectedCount={collectiblesQuery.data.length}
+        newCollectibleIds={newCollectibleIds}
         isMobile={isMobile}
         onOpenDetailModal={setSelectedCollectible}
       />
