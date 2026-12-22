@@ -23,11 +23,12 @@ type RankFilter = (typeof RANK_FILTERS)[number]["value"];
 type CollectItemListProps = {
   collectibles: Array<{ collectible: Collectible; acquired: boolean }>;
   collectedCount: number;
+  newCollectibleIds: Set<number> | null;
   isMobile: boolean;
   onOpenDetailModal: (collectible: Collectible) => void;
 };
 
-export default function CollectItemList({ collectibles, collectedCount, isMobile, onOpenDetailModal }: CollectItemListProps) {
+export default function CollectItemList({ collectibles, collectedCount, newCollectibleIds, isMobile, onOpenDetailModal }: CollectItemListProps) {
   const [collectionFilter, setCollectionFilter] = useState<CollectionFilter>("ALL");
   const [rankFilter, setRankFilter] = useState<RankFilter | null>(null);
   const filteredCollectibles = collectibles.filter(({ collectible, acquired }) => {
@@ -89,7 +90,7 @@ export default function CollectItemList({ collectibles, collectedCount, isMobile
           {filteredCollectibles.length > 0 ? (
             filteredCollectibles.map(({ collectible, acquired }) =>
               acquired ? (
-                <TempCollectible key={collectible.collectibleId} collectible={collectible} onOpenDetailModal={onOpenDetailModal} />
+                <TempCollectible key={collectible.collectibleId} collectible={collectible} isNew={newCollectibleIds?.has(collectible.collectibleId) ?? false} onOpenDetailModal={onOpenDetailModal} />
               ) : (
                 <TempEmptyCollectible key={collectible.collectibleId} collectibleId={collectible.collectibleId} rank={collectible.rank} />
               ),

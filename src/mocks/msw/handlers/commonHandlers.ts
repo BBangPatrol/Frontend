@@ -33,6 +33,7 @@ const apiPaths = [
     "/api/:v/missions/main",
     "/api/:v/missions/:missionId",
     "/api/:v/collectibles",
+    "/api/:v/collectibles/checked",
 ];
 
 // 명세서 상 존재하는 path 이지만 메서드가 없을경우 405 응답

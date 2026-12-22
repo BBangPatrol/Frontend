@@ -33,6 +33,7 @@ export const myPageResponse = {
         collectionBooks: {
             collected: 14,
             total: 50,
+            newCount: 2,
             items: [
                 {
                     collectibleId: 87,
