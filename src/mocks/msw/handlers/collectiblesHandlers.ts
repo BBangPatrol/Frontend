@@ -8,6 +8,8 @@ import { apiUrl } from "../../../api/config";
 
 let currentPoint = 1250;
 let drawCount = 0;
+// 도감 확인 전에는 마지막 두 수집품을 NEW 로 내려준다
+let collectionChecked = false;
 
 export const collectiblesHandlers = [
     // [get] 수집품 목록 조회
@@ -17,7 +19,19 @@ export const collectiblesHandlers = [
         }
 
         const type = new URL(request.url).searchParams.get("type");
-        return HttpResponse.json(type === "all" ? allCollectionListResponse : collectionListResponse);
+        if (type === "all") return HttpResponse.json(allCollectionListResponse);
+        const items = collectionListResponse.data.items.map((item, index, list) => ({ ...item, isNew: !collectionChecked && index >= list.length - 2 }));
+        return HttpResponse.json({ ...collectionListResponse, data: { ...collectionListResponse.data, items } });
+    }),
+
+    // [post] 도감 확인 기록
+    http.post(apiUrl("collectibles/checked"), ({ request }) => {
+        if (getMockAuthState(request) !== "valid") {
+            return HttpResponse.json(unauthorized, { status: 401 });
+        }
+
+        collectionChecked = true;
+        return new HttpResponse(null, { status: 204 });
     }),
 
     // [post] 수집품 뽑기

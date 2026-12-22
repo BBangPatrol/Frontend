@@ -21,6 +21,11 @@ export default function CollectiblesCard({ isMobile, collectionBooks }: Collecti
             <img className="md:size-7" src={giftImage} alt="" />
           </div>
           <h3 className={`${isMobile ? "typo-head-04" : "typo-head-02"}`}>수집품 도감</h3>
+          {collectionBooks.newCount > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full bg-red text-white text-[10px] font-bold leading-none md:px-2 md:text-xs">
+              NEW {collectionBooks.newCount}
+            </span>
+          )}
           <div className={`flex text-sub-02 ml-auto ${isMobile ? "typo-sub-02" : "typo-body-04"}`}>
             전체보기 <img src={rightBrownArrow} alt="" />
           </div>
