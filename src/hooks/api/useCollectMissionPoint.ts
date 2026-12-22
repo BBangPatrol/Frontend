@@ -12,6 +12,7 @@ export function useCollectMissionPoint() {
         data ? { ...data, missions: data.missions.map((mission) => (mission.id === missionId ? { ...mission, status: "completed" } : mission)) } : data,
       );
       void queryClient.invalidateQueries({ queryKey: missionsQueryKey, exact: true });
+      void queryClient.invalidateQueries({ queryKey: ["users", "me"] });
     },
   });
 }

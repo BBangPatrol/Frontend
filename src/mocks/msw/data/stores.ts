@@ -178,6 +178,7 @@ export const searchResultResponse = {
             size: 13,
             hasNext: false,
             nextCursor: null,
+            totalElements: 13,
         },
     },
 };

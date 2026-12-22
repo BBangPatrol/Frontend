@@ -4,7 +4,7 @@ import fullHeartIcon from "@/assets/images/mapPage/full-heart.svg";
 import searchIcon from "@/assets/images/mapPage/search.svg";
 import starIcon from "@/assets/images/mapPage/star.svg";
 import visitIcon from "@/assets/images/mapPage/visit.svg";
-import type { StoreSearchResult, StoreSearchSort } from "../../../api/stores";
+import { STORE_SEARCH_PAGE_SIZE, type StoreSearchResult, type StoreSearchSort } from "../../../api/stores";
 import { DEFAULT_MAP_CENTER, KAKAO_MAP_API_KEY } from "../../../constants/map";
 import Pagination from "../../common/Pagination";
 import { useStoreSearch } from "../../../hooks/api/useStoreSearch";
@@ -22,12 +22,12 @@ export default function DesktopMapPage() {
   const [sort, setSort] = useState<StoreSearchSort>("visit");
   const [favoriteOnly, setFavoriteOnly] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const [cursorHistory, setCursorHistory] = useState<Array<number | undefined>>([undefined]);
+  const [page, setPage] = useState(1);
   const [selectedBakeryId, setSelectedBakeryId] = useState<number | null>(null);
   const isLoggedIn = useIsLoggedIn();
   const favoriteMutation = useToggleStoreFavorite();
   const isFavoriteFilterActive = isLoggedIn && favoriteOnly;
-  const cursor = cursorHistory.at(-1);
+  const cursor = page > 1 ? (page - 1) * STORE_SEARCH_PAGE_SIZE : undefined;
   const searchQuery = useStoreSearch({
     sort,
     name: searchName || undefined,
@@ -42,15 +42,15 @@ export default function DesktopMapPage() {
     const nextName = searchInput.trim();
 
     setSelectedBakeryId(null);
-    setCursorHistory([undefined]);
+    setPage(1);
 
-    if (nextName === searchName && cursorHistory.length === 1) void searchQuery.refetch();
+    if (nextName === searchName && page === 1) void searchQuery.refetch();
     else setSearchName(nextName);
   };
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setSort(event.target.value as StoreSearchSort);
-    setCursorHistory([undefined]);
+    setPage(1);
     setSelectedBakeryId(null);
   };
 
@@ -61,7 +61,7 @@ export default function DesktopMapPage() {
     }
 
     setFavoriteOnly((value) => !value);
-    setCursorHistory([undefined]);
+    setPage(1);
     setSelectedBakeryId(null);
   };
 
@@ -74,12 +74,8 @@ export default function DesktopMapPage() {
     favoriteMutation.mutate({ storeId });
   };
 
-  const handlePageChange = (page: number) => {
-    if (page <= cursorHistory.length) setCursorHistory((history) => history.slice(0, page));
-    else {
-      const nextCursor = searchQuery.data?.cursorPageInfo.nextCursor;
-      if (nextCursor != null) setCursorHistory((history) => [...history, nextCursor]);
-    }
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
     setSelectedBakeryId(null);
   };
 
@@ -92,8 +88,8 @@ export default function DesktopMapPage() {
           sort={sort}
           favoriteOnly={isFavoriteFilterActive}
           selectedBakeryId={selectedBakeryId}
-          page={cursorHistory.length}
-          hasNext={searchQuery.data?.cursorPageInfo.hasNext ?? false}
+          page={page}
+          totalPages={searchQuery.data ? Math.ceil(searchQuery.data.cursorPageInfo.totalElements / STORE_SEARCH_PAGE_SIZE) : undefined}
           isLoading={searchQuery.isFetching}
           isError={searchQuery.isError}
           onSearchInputChange={setSearchInput}
@@ -165,7 +161,7 @@ type SearchPanelProps = {
   favoriteOnly: boolean;
   selectedBakeryId: number | null;
   page: number;
-  hasNext: boolean;
+  totalPages?: number;
   isLoading: boolean;
   isError: boolean;
   onSearchInputChange: (value: string) => void;
@@ -185,7 +181,7 @@ function SearchPanel({
   favoriteOnly,
   selectedBakeryId,
   page,
-  hasNext,
+  totalPages,
   isLoading,
   isError,
   onSearchInputChange,
@@ -248,7 +244,7 @@ function SearchPanel({
             bakeries={bakeries}
             selectedBakeryId={selectedBakeryId}
             page={page}
-            hasNext={hasNext}
+            totalPages={totalPages}
             isLoading={isLoading}
             isError={isError}
             onFavoriteToggle={onFavoriteToggle}
@@ -290,7 +286,7 @@ type SearchResultContentProps = {
   bakeries: StoreSearchResult[];
   selectedBakeryId: number | null;
   page: number;
-  hasNext: boolean;
+  totalPages?: number;
   isLoading: boolean;
   isError: boolean;
   onFavoriteToggle: (storeId: number) => void;
@@ -299,7 +295,7 @@ type SearchResultContentProps = {
   onPageChange: (page: number) => void;
 };
 
-function SearchResultContent({ bakeries, selectedBakeryId, page, hasNext, isLoading, isError, onFavoriteToggle, favoritePendingId, onBakerySelect, onPageChange }: SearchResultContentProps) {
+function SearchResultContent({ bakeries, selectedBakeryId, page, totalPages, isLoading, isError, onFavoriteToggle, favoritePendingId, onBakerySelect, onPageChange }: SearchResultContentProps) {
   if (isLoading) return <SearchFallback message="검색 결과를 불러오는 중이에요" />;
   if (isError) return <SearchFallback message="검색 결과를 불러오지 못했어요" />;
   if (bakeries.length === 0) return <SearchFallback message="검색 결과가 없어요" />;
@@ -309,7 +305,7 @@ function SearchResultContent({ bakeries, selectedBakeryId, page, hasNext, isLoad
       {bakeries.map((bakery) => (
         <BakeryCard key={bakery.bakery.id} bakery={bakery} selected={bakery.bakery.id === selectedBakeryId} isFavoritePending={favoritePendingId === bakery.bakery.id} onClick={() => onBakerySelect(bakery)} onFavoriteToggle={() => onFavoriteToggle(bakery.bakery.id)} />
       ))}
-      <Pagination page={page} hasNext={hasNext} onPageChange={onPageChange} />
+      <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
     </>
   );
 }
