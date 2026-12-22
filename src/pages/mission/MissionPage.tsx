@@ -5,26 +5,18 @@ import Pagination from "../../components/common/Pagination";
 import PageStatus from "../../components/common/PageStatus";
 import MissionList from "../../components/mission/MissionList";
 import { useCollectMissionPoint } from "../../hooks/api/useCollectMissionPoint";
+import { MISSION_PAGE_SIZE } from "../../api/missions";
 import { useMissions } from "../../hooks/api/useMissions";
 import medalIcon from "@/assets/images/missionPage/medal.svg";
 
 export default function MissionPage() {
   usePageTitle("미션");
 
-  const [cursorHistory, setCursorHistory] = useState<Array<number | undefined>>([undefined]);
-  const cursor = cursorHistory.at(-1);
+  const [page, setPage] = useState(1);
+  // 커서는 "건너뛴 개수"라 원하는 페이지로 바로 이동할 수 있다
+  const cursor = page > 1 ? (page - 1) * MISSION_PAGE_SIZE : undefined;
   const missionsQuery = useMissions(cursor);
   const collectPointMutation = useCollectMissionPoint();
-
-  const handlePageChange = (page: number) => {
-    if (page <= cursorHistory.length) {
-      setCursorHistory((history) => history.slice(0, page));
-      return;
-    }
-
-    const nextCursor = missionsQuery.data?.cursorPageInfo.nextCursor;
-    if (nextCursor != null) setCursorHistory((history) => [...history, nextCursor]);
-  };
 
   if (missionsQuery.isPending) return <PageStatus message="미션을 불러오는 중입니다." isLoading />;
   if (missionsQuery.isError || !missionsQuery.data) return <PageStatus message="미션을 불러오지 못했습니다." showBackButton={missionsQuery.isError} />;
@@ -38,7 +30,7 @@ export default function MissionPage() {
         collectedMissionId={collectPointMutation.isSuccess ? collectPointMutation.variables : null}
         onCollectPoint={(missionId) => collectPointMutation.mutate(missionId)}
       />
-      <Pagination page={cursorHistory.length} hasNext={missionsQuery.data.cursorPageInfo.hasNext} onPageChange={handlePageChange} />
+      <Pagination page={page} totalPages={Math.ceil(missionsQuery.data.cursorPageInfo.totalElements / MISSION_PAGE_SIZE)} onPageChange={setPage} />
     </main>
   );
 }

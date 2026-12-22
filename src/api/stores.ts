@@ -86,12 +86,16 @@ export type StoreSearchResult = {
   likes: boolean;
 };
 
+// 백엔드 BakeryService.SEARCH_PAGE_SIZE 와 같아야 한다. 커서(건너뛴 개수)를 계산하는 데 쓴다
+export const STORE_SEARCH_PAGE_SIZE = 20;
+
 export type StoreSearch = {
   result: StoreSearchResult[];
   cursorPageInfo: {
     size: number;
     hasNext: boolean;
     nextCursor: number | null;
+    totalElements: number;
   };
 };
 

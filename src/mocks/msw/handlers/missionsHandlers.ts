@@ -56,6 +56,7 @@ export const missionsHandlers = [
                     size: missions.length,
                     hasNext,
                     nextCursor: hasNext ? nextCursor : null,
+                    totalElements: filteredMissions.length,
                 },
             },
         });
